@@ -12,11 +12,11 @@ class GroundFloorCard extends HTMLElement {
       aspect_ratio: 2048 / 1529,
       show_callouts: true,
       rooms: [
-        { name: 'Kitchen / Dining', x: 8, y: 9, width: 30, height: 80, light_entity: '', image_on: '/local/kitchen-on.jpg', temperature_entity: '', humidity_entity: '', motion_entity: '', contact_entity: '', leader_route: 'left-up', leader_left: 70, leader_up: 130, callout_background: false, callout_x: 9.5, callout_y: 4.6, callout_anchor_x: 26, callout_anchor_y: 20 },
-        { name: 'Utility', x: 42, y: 10, width: 15, height: 24.5, light_entity: '', temperature_entity: '', humidity_entity: '', motion_entity: '', contact_entity: '', callout_x: 50, callout_y: 6, callout_anchor_x: 50, callout_anchor_y: 17 },
+        { name: 'Kitchen / Dining', x: 8, y: 9, width: 30, height: 80, light_entity: '', image_on: '/local/kitchen-on.jpg', temperature_entity: '', humidity_entity: '', motion_entity: '', contact_entity: '', leader_route: 'left-up', leader_left: 70, leader_up: 130, callout_background: false, callout_align: 'right', callout_x: 9.5, callout_y: 4.6, callout_anchor_x: 26, callout_anchor_y: 20 },
+        { name: 'Utility', x: 42, y: 10, width: 15, height: 24.5, light_entity: '', temperature_entity: '', humidity_entity: '', motion_entity: '', contact_entity: '', callout_background: false, callout_align: 'left', callout_x: 52, callout_y: 6, callout_anchor_x: 50, callout_anchor_y: 17 },
         { name: 'WC', x: 39, y: 33, width: 9, height: 20, light_entity: '', temperature_entity: '', humidity_entity: '', motion_entity: '', contact_entity: '', show_callout: false, callout_x: 28, callout_y: 38, callout_anchor_x: 44, callout_anchor_y: 41 },
-        { name: 'Hall / stairs', x: 41.5, y: 51, width: 15, height: 24.5, light_entity: '', image_on: '/local/hall-on.jpg', temperature_entity: '', humidity_entity: '', motion_entity: '', contact_entity: '', callout_x: 50, callout_y: 93, callout_anchor_x: 50, callout_anchor_y: 70 },
-        { name: 'Living room / Lounge', x: 57, y: 8, width: 33, height: 78, light_entity: '', image_on: '/local/livingroom-on.jpg', temperature_entity: '', humidity_entity: '', motion_entity: '', contact_entity: '', leader_route: 'right-up', leader_right: 70, leader_up: 130, callout_background: false, callout_x: 89.5, callout_y: 9.6, callout_anchor_x: 73, callout_anchor_y: 25 },
+        { name: 'Hall / stairs', x: 41.5, y: 51, width: 15, height: 24.5, light_entity: '', image_on: '/local/hall-on.jpg', temperature_entity: '', humidity_entity: '', motion_entity: '', contact_entity: '', callout_background: false, callout_align: 'left', callout_x: 52, callout_y: 93, callout_anchor_x: 50, callout_anchor_y: 70 },
+        { name: 'Living room / Lounge', x: 57, y: 8, width: 33, height: 78, light_entity: '', image_on: '/local/livingroom-on.jpg', temperature_entity: '', humidity_entity: '', motion_entity: '', contact_entity: '', leader_route: 'right-up', leader_right: 70, leader_up: 130, callout_background: false, callout_align: 'left', callout_x: 89.5, callout_y: 9.6, callout_anchor_x: 73, callout_anchor_y: 25 },
       ],
       lines: [],
       ...config,
@@ -35,6 +35,8 @@ class GroundFloorCard extends HTMLElement {
       }
       if (room.callout_background !== undefined && typeof room.callout_background !== 'boolean')
         throw new Error(`rooms[${i}].callout_background must be true or false`);
+      if (room.callout_align !== undefined && !['left', 'right'].includes(room.callout_align))
+        throw new Error(`rooms[${i}].callout_align must be 'left' or 'right'`);
       if (room.leader_route !== undefined && !['left-up', 'right-up'].includes(room.leader_route))
         throw new Error(`rooms[${i}].leader_route must be 'left-up' or 'right-up'`);
       for (const key of ['leader_left', 'leader_right', 'leader_up']) {
@@ -75,6 +77,28 @@ class GroundFloorCard extends HTMLElement {
       return { cx, cy, ax, ay, elbow, end, route: room.leader_route };
     }
     return { cx, cy, ax, ay };
+  }
+  _trimLeaderToCallout(room, index) {
+    // Straight leaders are drawn to the textbox centre; with no background that line
+    // would cross the text. Shorten it to where it first meets the rendered textbox.
+    if (room.leader_route) return;
+    const path = this.shadowRoot?.querySelector(`[data-leader="${index}"]`);
+    const box = this.shadowRoot?.querySelector(`[data-callout="${index}"]`);
+    const map = this.shadowRoot?.querySelector('.map');
+    if (!path || !box || !map || box.hidden) return;
+    const mapRect = map.getBoundingClientRect(), boxRect = box.getBoundingClientRect();
+    if (!mapRect.width || !boxRect.width) return;
+    const g = this._calloutGeometry(room);
+    const ax = g.ax / 100 * mapRect.width, ay = g.ay / 100 * mapRect.height;
+    const cx = g.cx / 100 * mapRect.width, cy = g.cy / 100 * mapRect.height;
+    const rect = { l: boxRect.left - mapRect.left, t: boxRect.top - mapRect.top, r: boxRect.right - mapRect.left, b: boxRect.bottom - mapRect.top };
+    const dx = cx - ax, dy = cy - ay;
+    let t0 = 0, t1 = 1;
+    if (Math.abs(dx) > 1e-9) { let a = (rect.l - ax) / dx, b = (rect.r - ax) / dx; if (a > b) [a, b] = [b, a]; t0 = Math.max(t0, a); t1 = Math.min(t1, b); }
+    if (Math.abs(dy) > 1e-9) { let a = (rect.t - ay) / dy, b = (rect.b - ay) / dy; if (a > b) [a, b] = [b, a]; t0 = Math.max(t0, a); t1 = Math.min(t1, b); }
+    if (t1 < t0) return;
+    const ex = ax + dx * t0, ey = ay + dy * t0;
+    path.setAttribute('d', `M ${ex / mapRect.width * 2048} ${ey / mapRect.height * 1529} L ${g.ax * 20.48} ${g.ay * 15.29}`);
   }
   _updatePlanImage() {
     const image = this._planImage;
@@ -145,19 +169,20 @@ class GroundFloorCard extends HTMLElement {
        <path class="wire" d="${esc(line.path || 'M 0 0 L 1000 700')}" />
        <path class="pulse" d="${esc(line.path || 'M 0 0 L 1000 700')}" />`).join('')}
       </svg>` : '';
-    const leaderPaths = this.config.rooms.map(room => {
+    const leaderPaths = this.config.rooms.map((room, index) => {
       if (!this._hasCallout(room)) return '';
       const g = this._calloutGeometry(room);
       const d = g.route
         ? `M ${g.ax * 20.48} ${g.ay * 15.29} H ${g.elbow.x * 20.48} V ${g.end.y * 15.29}`
         : `M ${g.cx * 20.48} ${g.cy * 15.29} L ${g.ax * 20.48} ${g.ay * 15.29}`;
-      return `<path class="leader" d="${d}"/><circle class="leader-dot" cx="${g.ax * 20.48}" cy="${g.ay * 15.29}" r="7"/>`;
+      return `<path class="leader" data-leader="${index}" d="${d}"/><circle class="leader-dot" cx="${g.ax * 20.48}" cy="${g.ay * 15.29}" r="7"/>`;
     }).join('');
     const leaders = leaderPaths ? `<svg class="leaders" viewBox="0 0 2048 1529" preserveAspectRatio="none" aria-hidden="true">${leaderPaths}</svg>` : '';
     const callouts = this.config.rooms.map((room, index) => {
       if (!this._hasCallout(room)) return '';
       const { cx, cy } = this._calloutGeometry(room);
-      return `<div class="callout${room.callout_background === false ? ' no-background' : ''}${room.leader_route === 'right-up' ? ' left-aligned' : ''}" data-callout="${index}" style="left:${cx}%;top:${cy}%" hidden></div>`;
+      const align = room.callout_align || (room.leader_route === 'right-up' ? 'left' : room.callout_background === false ? 'right' : '');
+      return `<div class="callout${room.callout_background === false ? ' no-background' : ''}${align ? ` align-${align}` : ''}" data-callout="${index}" style="left:${cx}%;top:${cy}%" hidden></div>`;
     }).join('');
     this.shadowRoot.innerHTML = `
       <style>
@@ -180,8 +205,9 @@ class GroundFloorCard extends HTMLElement {
         .leader-dot{fill:#fff;stroke:rgba(0,0,0,.45);stroke-width:1.5}
         .callout{position:absolute;z-index:3;transform:translate(-50%,-50%);text-align:center;color:#fff;background:rgba(16,22,26,.62);border:1px solid rgba(255,255,255,.28);border-radius:10px;padding:5px 9px;line-height:1.25;max-width:27%;pointer-events:none;text-shadow:0 1px 3px #000}
         .callout[hidden]{display:none}
-        .callout.no-background{background:transparent;border-color:transparent;text-align:right}
-        .callout.left-aligned{text-align:left}
+        .callout.no-background{background:transparent;border-color:transparent}
+        .callout.align-right{text-align:right}
+        .callout.align-left{text-align:left}
         .callout strong{display:block;font-size:clamp(12px,1.7vw,17px);font-weight:650;white-space:nowrap}
         .callout small{display:block;font-size:clamp(9px,1.15vw,12px);white-space:nowrap}
         .callout .active{color:#ff9e94;font-weight:650}.callout .open{color:#ffb74d;font-weight:650}
@@ -245,6 +271,7 @@ class GroundFloorCard extends HTMLElement {
         callout.hidden = !hasCallout;
         if (hasCallout) callout.innerHTML = `${bits.length ? `<strong>${esc(bits.join(' · '))}</strong>` : ''}${sensorParts.length ? `<small>${sensorParts.join(' · ')}</small>` : ''}`;
       }
+      if (hasCallout) this._trimLeaderToCallout(room, index);
       button.title = [room.name, light ? `Light ${this._hass?.states?.[light]?.state || 'unknown'}` : 'No light entity linked', ...bits].filter(Boolean).join(' · ');
     });
   }

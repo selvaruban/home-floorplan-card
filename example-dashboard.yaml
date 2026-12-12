@@ -20,6 +20,7 @@ rooms:
     leader_left: 70
     leader_up: 130
     callout_background: false
+    callout_align: right
     callout_x: 9.5
     callout_y: 4.6
     callout_anchor_x: 26
@@ -32,7 +33,9 @@ rooms:
     light_entity: ''
     temperature_entity: sensor.utility_temperature
     motion_entity: binary_sensor.utility_motion
-    callout_x: 50
+    callout_background: false
+    callout_align: left
+    callout_x: 52
     callout_y: 6
     callout_anchor_x: 50
     callout_anchor_y: 17
@@ -60,7 +63,9 @@ rooms:
     humidity_entity: sensor.hall_humidity
     motion_entity: binary_sensor.hall_motion
     contact_entity: binary_sensor.front_door
-    callout_x: 50
+    callout_background: false
+    callout_align: left
+    callout_x: 52
     callout_y: 93
     callout_anchor_x: 50
     callout_anchor_y: 70
@@ -79,6 +84,7 @@ rooms:
     leader_right: 70
     leader_up: 130
     callout_background: false
+    callout_align: left
     callout_x: 89.5
     callout_y: 9.6
     callout_anchor_x: 73
