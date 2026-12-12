@@ -12,7 +12,7 @@ class GroundFloorCard extends HTMLElement {
       aspect_ratio: 2048 / 1529,
       show_callouts: true,
       rooms: [
-        { name: 'Kitchen / Dining', x: 8, y: 9, width: 30, height: 80, light_entity: '', image_on: '/local/kitchen-on.jpg', temperature_entity: '', humidity_entity: '', motion_entity: '', contact_entity: '', callout_x: 20, callout_y: 6, callout_anchor_x: 26, callout_anchor_y: 20 },
+        { name: 'Kitchen / Dining', x: 8, y: 9, width: 30, height: 80, light_entity: '', image_on: '/local/kitchen-on.jpg', temperature_entity: '', humidity_entity: '', motion_entity: '', contact_entity: '', leader_route: 'left-up', leader_left: 50, leader_up: 50, callout_anchor_x: 26, callout_anchor_y: 20 },
         { name: 'Utility', x: 42, y: 10, width: 15, height: 24.5, light_entity: '', temperature_entity: '', humidity_entity: '', motion_entity: '', contact_entity: '', callout_x: 50, callout_y: 6, callout_anchor_x: 50, callout_anchor_y: 17 },
         { name: 'WC', x: 39, y: 33, width: 9, height: 20, light_entity: '', temperature_entity: '', humidity_entity: '', motion_entity: '', contact_entity: '', show_callout: false, callout_x: 28, callout_y: 38, callout_anchor_x: 44, callout_anchor_y: 41 },
         { name: 'Hall / stairs', x: 41.5, y: 51, width: 15, height: 24.5, light_entity: '', image_on: '/local/hall-on.jpg', temperature_entity: '', humidity_entity: '', motion_entity: '', contact_entity: '', callout_x: 50, callout_y: 93, callout_anchor_x: 50, callout_anchor_y: 70 },
@@ -33,6 +33,12 @@ class GroundFloorCard extends HTMLElement {
         if (room[key] !== undefined && (!Number.isFinite(Number(room[key])) || Number(room[key]) < 0 || Number(room[key]) > 100))
           throw new Error(`rooms[${i}].${key} must be a percentage from 0 to 100`);
       }
+      if (room.leader_route !== undefined && room.leader_route !== 'left-up')
+        throw new Error(`rooms[${i}].leader_route must be 'left-up'`);
+      for (const key of ['leader_left', 'leader_up']) {
+        if (room[key] !== undefined && (!Number.isFinite(Number(room[key])) || Number(room[key]) < 0 || Number(room[key]) > 1000))
+          throw new Error(`rooms[${i}].${key} must be from 0 to 1000 units`);
+      }
     });
     if (!['contain', 'cover', 'fill'].includes(this.config.image_fit)) throw new Error('image_fit must be contain, cover or fill');
     this.render();
@@ -47,11 +53,23 @@ class GroundFloorCard extends HTMLElement {
   }
   _calloutGeometry(room) {
     const x = Number(room.x), y = Number(room.y), width = Number(room.width), height = Number(room.height);
-    const cx = room.callout_x !== undefined ? Number(room.callout_x) : Math.min(90, Math.max(10, x + width / 2));
-    const cy = room.callout_y !== undefined ? Number(room.callout_y) : Math.min(94, Math.max(6, y - 6));
+    let cx = room.callout_x !== undefined ? Number(room.callout_x) : Math.min(90, Math.max(10, x + width / 2));
+    let cy = room.callout_y !== undefined ? Number(room.callout_y) : Math.min(94, Math.max(6, y - 6));
     let ax = room.callout_anchor_x !== undefined ? Number(room.callout_anchor_x) : Math.min(x + width, Math.max(x, cx));
     let ay = room.callout_anchor_y !== undefined ? Number(room.callout_anchor_y) : Math.min(y + height, Math.max(y, cy));
     if (Math.hypot(cx - ax, cy - ay) < 2) { ax = x + width / 2; ay = y + height / 2; }
+    if (room.leader_route === 'left-up') {
+      // Orthogonal route in plan units (1000 units = image width): from the anchor dot
+      // go left leader_left units, turn 90 degrees up, then go up leader_up units.
+      // Unless callout_x/callout_y are set, the textbox sits left of the top end.
+      const leftPct = Number(room.leader_left ?? 50) / 10;
+      const upPct = (Number(room.leader_up ?? 50) / 10) * (2048 / 1529);
+      const elbow = { x: ax - leftPct, y: ay };
+      const end = { x: elbow.x, y: ay - upPct };
+      if (room.callout_x === undefined) cx = Math.max(9, end.x - 9);
+      if (room.callout_y === undefined) cy = end.y;
+      return { cx, cy, ax, ay, elbow, end, route: 'left-up' };
+    }
     return { cx, cy, ax, ay };
   }
   _updatePlanImage() {
@@ -125,8 +143,11 @@ class GroundFloorCard extends HTMLElement {
       </svg>` : '';
     const leaderPaths = this.config.rooms.map(room => {
       if (!this._hasCallout(room)) return '';
-      const { cx, cy, ax, ay } = this._calloutGeometry(room);
-      return `<path class="leader" d="M ${cx * 20.48} ${cy * 15.29} L ${ax * 20.48} ${ay * 15.29}"/><circle class="leader-dot" cx="${ax * 20.48}" cy="${ay * 15.29}" r="7"/>`;
+      const g = this._calloutGeometry(room);
+      const d = g.route === 'left-up'
+        ? `M ${g.ax * 20.48} ${g.ay * 15.29} H ${g.elbow.x * 20.48} V ${g.end.y * 15.29}`
+        : `M ${g.cx * 20.48} ${g.cy * 15.29} L ${g.ax * 20.48} ${g.ay * 15.29}`;
+      return `<path class="leader" d="${d}"/><circle class="leader-dot" cx="${g.ax * 20.48}" cy="${g.ay * 15.29}" r="7"/>`;
     }).join('');
     const leaders = leaderPaths ? `<svg class="leaders" viewBox="0 0 2048 1529" preserveAspectRatio="none" aria-hidden="true">${leaderPaths}</svg>` : '';
     const callouts = this.config.rooms.map((room, index) => {

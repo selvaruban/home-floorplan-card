@@ -16,8 +16,9 @@ rooms:
     humidity_entity: sensor.kitchen_humidity
     motion_entity: binary_sensor.kitchen_motion
     contact_entity: binary_sensor.kitchen_window
-    callout_x: 20
-    callout_y: 6
+    leader_route: left-up
+    leader_left: 50
+    leader_up: 50
     callout_anchor_x: 26
     callout_anchor_y: 20
   - name: Utility
