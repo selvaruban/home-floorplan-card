@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Ground Floor Card Preview</title>
+  <style>
+    :root { color-scheme: dark; --primary-text-color:#f2efe7; --secondary-text-color:#d5d0c7; --primary-color:#33b8c7; --accent-color:#6fe2d2; --secondary-background-color:#172126; --ha-card-border-radius:16px; }
+    * { box-sizing:border-box }
+    body { margin:0; padding:26px; background:#101619; color:#f2efe7; font:15px system-ui,-apple-system,sans-serif }
+    main { max-width:1260px; margin:auto }
+    h1 { margin:0 0 8px; font-size:24px }
+    p { margin:0 0 18px; color:#b9c3c2 }
+    home-floorplan-card { display:block }
+    .controls { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 16px }
+    button { color:inherit; background:#263438; border:1px solid #46585c; padding:8px 12px; border-radius:9px; cursor:pointer }
+    button[aria-pressed="true"] { background:#a47e22; border-color:#e4bd57; color:#fff8db }
+    .hint { font-size:12px; color:#899596; margin-top:14px }
+  </style>
+  <script>
+    // Lightweight Home Assistant shims for a standalone visual preview.
+    window.customElements = window.customElements || customElements;
+  </script>
+  <script src="home-floorplan-card.js?v=3"></script>
+</head>
+<body>
+  <main>
+    <h1>Ground floor · preview</h1>
+    <p>Kitchen and Dining share one light entity. Living room and Lounge share one light entity. White leader lines connect each room to a textbox showing temperature, humidity, motion and contact. Demo switches preview room images only.</p>
+    <div class="controls" id="controls"></div>
+    <home-floorplan-card id="card"></home-floorplan-card>
+    <div class="hint">Preview only — sample switches simulate HA entities locally; they do not control your home.</div>
+  </main>
+  <script>
+    const card = document.querySelector('#card');
+    const rooms = [
+      { name:'Kitchen / Dining',x:8,y:9,width:30,height:80,light_entity:'light.kitchen',image_on:'kitchen-on.jpg',temperature_entity:'sensor.kitchen_temperature',humidity_entity:'sensor.kitchen_humidity',motion_entity:'binary_sensor.kitchen_motion',contact_entity:'binary_sensor.kitchen_window',callout_x:20,callout_y:6,callout_anchor_x:26,callout_anchor_y:20 },
+      { name:'Utility',x:42,y:10,width:15,height:24.5,temperature_entity:'sensor.utility_temperature',motion_entity:'binary_sensor.utility_motion',callout_x:50,callout_y:6,callout_anchor_x:50,callout_anchor_y:17 },
+      { name:'WC',x:39,y:33,width:9,height:20,temperature_entity:'sensor.wc_temperature',contact_entity:'binary_sensor.wc_door',callout_x:28,callout_y:38,callout_anchor_x:44,callout_anchor_y:41 },
+      { name:'Hall / stairs',x:41.5,y:51,width:15,height:24.5,light_entity:'light.hall',image_on:'hall-on.jpg',temperature_entity:'sensor.hall_temperature',humidity_entity:'sensor.hall_humidity',motion_entity:'binary_sensor.hall_motion',contact_entity:'binary_sensor.front_door',callout_x:50,callout_y:93,callout_anchor_x:50,callout_anchor_y:70 },
+      { name:'Living room / Lounge',x:57,y:8,width:33,height:78,light_entity:'light.living_room',image_on:'livingroom-on.jpg',temperature_entity:'sensor.living_room_temperature',humidity_entity:'sensor.living_room_humidity',motion_entity:'binary_sensor.living_room_motion',contact_entity:'binary_sensor.living_room_window',callout_x:73,callout_y:6,callout_anchor_x:73,callout_anchor_y:25 },
+    ];
+    const states = Object.fromEntries(rooms.filter(r=>r.light_entity).map(r=>[r.light_entity,{state:'off'}]));
+    Object.assign(states,{
+      'sensor.kitchen_temperature':{state:'21.5',attributes:{unit_of_measurement:'°C'}},
+      'sensor.kitchen_humidity':{state:'48',attributes:{unit_of_measurement:'%'}},
+      'binary_sensor.kitchen_motion':{state:'off'},
+      'binary_sensor.kitchen_window':{state:'off'},
+      'sensor.utility_temperature':{state:'19.0',attributes:{unit_of_measurement:'°C'}},
+      'binary_sensor.utility_motion':{state:'on'},
+      'sensor.wc_temperature':{state:'20.2',attributes:{unit_of_measurement:'°C'}},
+      'binary_sensor.wc_door':{state:'on'},
+      'sensor.hall_temperature':{state:'21.0',attributes:{unit_of_measurement:'°C'}},
+      'sensor.hall_humidity':{state:'45',attributes:{unit_of_measurement:'%'}},
+      'binary_sensor.hall_motion':{state:'off'},
+      'binary_sensor.front_door':{state:'off'},
+      'sensor.living_room_temperature':{state:'22.3',attributes:{unit_of_measurement:'°C'}},
+      'sensor.living_room_humidity':{state:'44',attributes:{unit_of_measurement:'%'}},
+      'binary_sensor.living_room_motion':{state:'on'},
+      'binary_sensor.living_room_window':{state:'off'},
+    });
+    const pushHass = () => { card.hass = { states, callService(){} }; };
+    const control = document.querySelector('#controls');
+    for (const room of rooms.filter(r=>r.light_entity)) {
+      const button=document.createElement('button'); button.type='button'; button.textContent=`${room.name}: Off`; button.setAttribute('aria-pressed','false');
+      button.addEventListener('click',()=>{ const on=states[room.light_entity].state!=='on'; states[room.light_entity].state=on?'on':'off'; button.textContent=`${room.name}: ${on?'On':'Off'}`; button.setAttribute('aria-pressed',String(on)); pushHass(); });
+      control.append(button);
+    }
+    card.setConfig({title:'Ground floor',image:'basealloff.jpg',image_fit:'contain',aspect_ratio:2048/1529,lines:[],rooms});
+    pushHass();
+  </script>
+</body>
+</html>

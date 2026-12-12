@@ -1,0 +1,9 @@
+---
+blank_issues_enabled: false
+contact_links:
+  - name: Home Floorplan Card documentation
+    url: https://github.com/selvaruban/home-floorplan-card/blob/main/README.md
+    about: Setup and configuration for the Home Floorplan Card.
+  - name: Releases
+    url: https://github.com/selvaruban/home-floorplan-card/releases
+    about: Check whether your problem has already been fixed in a newer version.
