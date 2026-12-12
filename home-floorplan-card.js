@@ -12,7 +12,7 @@ class GroundFloorCard extends HTMLElement {
       aspect_ratio: 2048 / 1529,
       show_callouts: true,
       rooms: [
-        { name: 'Kitchen / Dining', x: 8, y: 9, width: 30, height: 80, light_entity: '', image_on: '/local/kitchen-on.jpg', temperature_entity: '', humidity_entity: '', motion_entity: '', contact_entity: '', leader_route: 'left-up', leader_left: 70, leader_up: 130, callout_background: false, callout_anchor_x: 26, callout_anchor_y: 20 },
+        { name: 'Kitchen / Dining', x: 8, y: 9, width: 30, height: 80, light_entity: '', image_on: '/local/kitchen-on.jpg', temperature_entity: '', humidity_entity: '', motion_entity: '', contact_entity: '', leader_route: 'left-up', leader_left: 70, leader_up: 130, callout_background: false, callout_x: 9.5, callout_anchor_x: 26, callout_anchor_y: 20 },
         { name: 'Utility', x: 42, y: 10, width: 15, height: 24.5, light_entity: '', temperature_entity: '', humidity_entity: '', motion_entity: '', contact_entity: '', callout_x: 50, callout_y: 6, callout_anchor_x: 50, callout_anchor_y: 17 },
         { name: 'WC', x: 39, y: 33, width: 9, height: 20, light_entity: '', temperature_entity: '', humidity_entity: '', motion_entity: '', contact_entity: '', show_callout: false, callout_x: 28, callout_y: 38, callout_anchor_x: 44, callout_anchor_y: 41 },
         { name: 'Hall / stairs', x: 41.5, y: 51, width: 15, height: 24.5, light_entity: '', image_on: '/local/hall-on.jpg', temperature_entity: '', humidity_entity: '', motion_entity: '', contact_entity: '', callout_x: 50, callout_y: 93, callout_anchor_x: 50, callout_anchor_y: 70 },
@@ -178,7 +178,7 @@ class GroundFloorCard extends HTMLElement {
         .leader-dot{fill:#fff;stroke:rgba(0,0,0,.45);stroke-width:1.5}
         .callout{position:absolute;z-index:3;transform:translate(-50%,-50%);text-align:center;color:#fff;background:rgba(16,22,26,.62);border:1px solid rgba(255,255,255,.28);border-radius:10px;padding:5px 9px;line-height:1.25;max-width:27%;pointer-events:none;text-shadow:0 1px 3px #000}
         .callout[hidden]{display:none}
-        .callout.no-background{background:transparent;border-color:transparent}
+        .callout.no-background{background:transparent;border-color:transparent;text-align:right}
         .callout strong{display:block;font-size:clamp(12px,1.7vw,17px);font-weight:650;white-space:nowrap}
         .callout small{display:block;font-size:clamp(9px,1.15vw,12px);white-space:nowrap}
         .callout .active{color:#ff9e94;font-weight:650}.callout .open{color:#ffb74d;font-weight:650}

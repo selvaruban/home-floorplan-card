@@ -21,7 +21,7 @@
     // Lightweight Home Assistant shims for a standalone visual preview.
     window.customElements = window.customElements || customElements;
   </script>
-  <script src="home-floorplan-card.js?v=8"></script>
+  <script src="home-floorplan-card.js?v=9"></script>
 </head>
 <body>
   <main>
@@ -34,7 +34,7 @@
   <script>
     const card = document.querySelector('#card');
     const rooms = [
-      { name:'Kitchen / Dining',x:8,y:9,width:30,height:80,light_entity:'light.kitchen',image_on:'kitchen-on.jpg',temperature_entity:'sensor.kitchen_temperature',humidity_entity:'sensor.kitchen_humidity',motion_entity:'binary_sensor.kitchen_motion',contact_entity:'binary_sensor.kitchen_window',leader_route:'left-up',leader_left:70,leader_up:130,callout_background:false,callout_anchor_x:26,callout_anchor_y:20 },
+      { name:'Kitchen / Dining',x:8,y:9,width:30,height:80,light_entity:'light.kitchen',image_on:'kitchen-on.jpg',temperature_entity:'sensor.kitchen_temperature',humidity_entity:'sensor.kitchen_humidity',motion_entity:'binary_sensor.kitchen_motion',contact_entity:'binary_sensor.kitchen_window',leader_route:'left-up',leader_left:70,leader_up:130,callout_background:false,callout_x:9.5,callout_anchor_x:26,callout_anchor_y:20 },
       { name:'Utility',x:42,y:10,width:15,height:24.5,temperature_entity:'sensor.utility_temperature',motion_entity:'binary_sensor.utility_motion',callout_x:50,callout_y:6,callout_anchor_x:50,callout_anchor_y:17 },
       { name:'WC',x:39,y:33,width:9,height:20,temperature_entity:'sensor.wc_temperature',contact_entity:'binary_sensor.wc_door',show_callout:false,callout_x:28,callout_y:38,callout_anchor_x:44,callout_anchor_y:41 },
       { name:'Hall / stairs',x:41.5,y:51,width:15,height:24.5,light_entity:'light.hall',image_on:'hall-on.jpg',temperature_entity:'sensor.hall_temperature',humidity_entity:'sensor.hall_humidity',motion_entity:'binary_sensor.hall_motion',contact_entity:'binary_sensor.front_door',callout_x:50,callout_y:93,callout_anchor_x:50,callout_anchor_y:70 },
