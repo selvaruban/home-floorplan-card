@@ -17,8 +17,9 @@ rooms:
     motion_entity: binary_sensor.kitchen_motion
     contact_entity: binary_sensor.kitchen_window
     leader_route: left-up
-    leader_left: 50
-    leader_up: 50
+    leader_left: 120
+    leader_up: 100
+    callout_background: false
     callout_anchor_x: 26
     callout_anchor_y: 20
   - name: Utility
