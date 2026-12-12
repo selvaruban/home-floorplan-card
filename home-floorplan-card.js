@@ -80,6 +80,48 @@ class GroundFloorCard extends HTMLElement {
     }
     return { cx, cy, ax, ay };
   }
+  connectedCallback() {
+    this._resizeObserver ||= new ResizeObserver(() => this._fitCallouts());
+    this._resizeObserver.observe(this);
+  }
+  disconnectedCallback() { this._resizeObserver?.disconnect(); }
+  _fitCallouts() {
+    if (!this.shadowRoot) return;
+    const card = this.shadowRoot.querySelector('ha-card');
+    const map = this.shadowRoot.querySelector('.map');
+    if (!card || !map) return;
+    const compact = this.clientWidth > 0 && this.clientWidth < 600;
+    this._compact = compact;
+    card.classList.toggle('compact', compact);
+    const callouts = [...this.shadowRoot.querySelectorAll('.callout')];
+    if (!compact) {
+      callouts.forEach(el => { if (el.dataset.left) { el.style.left = el.dataset.left; el.style.top = el.dataset.top; } });
+      return;
+    }
+    void map.offsetWidth;
+    const mapW = map.clientWidth, mapH = map.clientHeight;
+    if (!mapW || !mapH) return;
+    const placed = [];
+    for (const el of callouts) {
+      if (el.hidden) continue;
+      el.dataset.left ||= el.style.left;
+      el.dataset.top ||= el.style.top;
+      const w = el.offsetWidth, h = el.offsetHeight;
+      if (!w || !h) continue;
+      let cx = Math.min(Math.max(parseFloat(el.dataset.left) / 100 * mapW, w / 2 + 2), Math.max(w / 2 + 2, mapW - w / 2 - 2));
+      let cy = Math.min(Math.max(parseFloat(el.dataset.top) / 100 * mapH, h / 2 + 2), Math.max(h / 2 + 2, mapH - h / 2 - 2));
+      el.style.left = `${cx}px`; el.style.top = `${cy}px`;
+      let rect = { l: cx - w / 2, t: cy - h / 2, r: cx + w / 2, b: cy + h / 2 };
+      for (const p of placed) {
+        if (rect.l < p.r && rect.r > p.l && rect.t < p.b && rect.b > p.t) {
+          cy = Math.min(p.b + 4 + h / 2, Math.max(h / 2 + 2, mapH - h / 2 - 2));
+          el.style.top = `${cy}px`;
+          rect = { l: cx - w / 2, t: cy - h / 2, r: cx + w / 2, b: cy + h / 2 };
+        }
+      }
+      placed.push(rect);
+    }
+  }
   _trimLeaderToCallout(room, index) {
     // Straight leaders are drawn to the textbox centre; with no background that line
     // would cross the text. Shorten it to where it first meets the rendered textbox.
@@ -218,6 +260,10 @@ class GroundFloorCard extends HTMLElement {
         .callout.no-background{background:transparent;border-color:transparent}
         .callout.align-right{text-align:right}
         .callout.align-left{text-align:left}
+        ha-card.compact .leaders{display:none}
+        ha-card.compact .callout{width:28%;max-width:28%;padding:4px 6px}
+        ha-card.compact .callout strong{white-space:normal;font-size:10px}
+        ha-card.compact .callout small{white-space:normal;font-size:9px}
         .callout strong{display:block;font-size:clamp(12px,1.7vw,17px);font-weight:650;white-space:nowrap}
         .callout small{display:block;font-size:clamp(9px,1.15vw,12px);white-space:nowrap}
         .callout .active{color:#ff9e94;font-weight:650}.callout .open{color:#ffb74d;font-weight:650}
@@ -230,6 +276,7 @@ class GroundFloorCard extends HTMLElement {
     this._preloadRoomImages();
     this.shadowRoot.querySelector('.plan').addEventListener('error', () => { this.shadowRoot.querySelector('#empty').hidden = false; this.shadowRoot.querySelector('#empty').textContent = 'Floor plan image could not be loaded. Check the image URL or /local/ path.'; });
     if (!this.config.rooms.some(room => room.light_entity || room.temperature_entity || room.humidity_entity || room.motion_entity || room.contact_entity)) this.shadowRoot.querySelector('#empty').hidden = false;
+    this._fitCallouts();
   }
   _preloadRoomImages() {
     for (const src of [this.config.image, ...this.config.rooms.flatMap(room => this._roomImages(room))]) {
@@ -284,6 +331,7 @@ class GroundFloorCard extends HTMLElement {
       if (hasCallout) this._trimLeaderToCallout(room, index);
       button.title = [room.name, light ? `Light ${this._hass?.states?.[light]?.state || 'unknown'}` : 'No light entity linked', ...bits].filter(Boolean).join(' · ');
     });
+    if (this._compact) this._fitCallouts();
   }
 }
 if (!customElements.get('home-floorplan-card')) customElements.define('home-floorplan-card', GroundFloorCard);
