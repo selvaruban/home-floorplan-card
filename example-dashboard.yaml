@@ -35,7 +35,7 @@ rooms:
     motion_entity: binary_sensor.utility_motion
     leader_route: right-up
     leader_right: 0
-    leader_up: 82
+    leader_up: 92
     callout_background: false
     callout_align: left
     callout_x: 55.5
@@ -68,7 +68,7 @@ rooms:
     contact_entity: binary_sensor.front_door
     leader_route: right-down
     leader_right: 0
-    leader_down: 172
+    leader_down: 182
     callout_background: false
     callout_align: left
     callout_x: 59.5
