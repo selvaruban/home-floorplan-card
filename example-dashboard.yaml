@@ -75,7 +75,11 @@ rooms:
     humidity_entity: sensor.living_room_humidity
     motion_entity: binary_sensor.living_room_motion
     contact_entity: binary_sensor.living_room_window
-    callout_x: 73
-    callout_y: 6
+    leader_route: right-up
+    leader_right: 70
+    leader_up: 130
+    callout_background: false
+    callout_x: 89.5
+    callout_y: 9.6
     callout_anchor_x: 73
     callout_anchor_y: 25

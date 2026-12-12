@@ -16,7 +16,7 @@ class GroundFloorCard extends HTMLElement {
         { name: 'Utility', x: 42, y: 10, width: 15, height: 24.5, light_entity: '', temperature_entity: '', humidity_entity: '', motion_entity: '', contact_entity: '', callout_x: 50, callout_y: 6, callout_anchor_x: 50, callout_anchor_y: 17 },
         { name: 'WC', x: 39, y: 33, width: 9, height: 20, light_entity: '', temperature_entity: '', humidity_entity: '', motion_entity: '', contact_entity: '', show_callout: false, callout_x: 28, callout_y: 38, callout_anchor_x: 44, callout_anchor_y: 41 },
         { name: 'Hall / stairs', x: 41.5, y: 51, width: 15, height: 24.5, light_entity: '', image_on: '/local/hall-on.jpg', temperature_entity: '', humidity_entity: '', motion_entity: '', contact_entity: '', callout_x: 50, callout_y: 93, callout_anchor_x: 50, callout_anchor_y: 70 },
-        { name: 'Living room / Lounge', x: 57, y: 8, width: 33, height: 78, light_entity: '', image_on: '/local/livingroom-on.jpg', temperature_entity: '', humidity_entity: '', motion_entity: '', contact_entity: '', callout_x: 73, callout_y: 6, callout_anchor_x: 73, callout_anchor_y: 25 },
+        { name: 'Living room / Lounge', x: 57, y: 8, width: 33, height: 78, light_entity: '', image_on: '/local/livingroom-on.jpg', temperature_entity: '', humidity_entity: '', motion_entity: '', contact_entity: '', leader_route: 'right-up', leader_right: 70, leader_up: 130, callout_background: false, callout_x: 89.5, callout_y: 9.6, callout_anchor_x: 73, callout_anchor_y: 25 },
       ],
       lines: [],
       ...config,
@@ -35,9 +35,9 @@ class GroundFloorCard extends HTMLElement {
       }
       if (room.callout_background !== undefined && typeof room.callout_background !== 'boolean')
         throw new Error(`rooms[${i}].callout_background must be true or false`);
-      if (room.leader_route !== undefined && room.leader_route !== 'left-up')
-        throw new Error(`rooms[${i}].leader_route must be 'left-up'`);
-      for (const key of ['leader_left', 'leader_up']) {
+      if (room.leader_route !== undefined && !['left-up', 'right-up'].includes(room.leader_route))
+        throw new Error(`rooms[${i}].leader_route must be 'left-up' or 'right-up'`);
+      for (const key of ['leader_left', 'leader_right', 'leader_up']) {
         if (room[key] !== undefined && (!Number.isFinite(Number(room[key])) || Number(room[key]) < 0 || Number(room[key]) > 1000))
           throw new Error(`rooms[${i}].${key} must be from 0 to 1000 units`);
       }
@@ -60,17 +60,19 @@ class GroundFloorCard extends HTMLElement {
     let ax = room.callout_anchor_x !== undefined ? Number(room.callout_anchor_x) : Math.min(x + width, Math.max(x, cx));
     let ay = room.callout_anchor_y !== undefined ? Number(room.callout_anchor_y) : Math.min(y + height, Math.max(y, cy));
     if (Math.hypot(cx - ax, cy - ay) < 2) { ax = x + width / 2; ay = y + height / 2; }
-    if (room.leader_route === 'left-up') {
+    if (room.leader_route === 'left-up' || room.leader_route === 'right-up') {
       // Orthogonal route in plan units (1000 units = image width): from the anchor dot
-      // go left leader_left units, turn 90 degrees up, then go up leader_up units.
-      // Unless callout_x/callout_y are set, the textbox sits left of the top end.
-      const leftPct = Number(room.leader_left ?? 50) / 10;
+      // go sideways (leader_left/leader_right units), turn 90 degrees up, then go up
+      // leader_up units. Unless callout_x/callout_y are set, the textbox sits on the
+      // same side of the top end as the sideways leg.
+      const dir = room.leader_route === 'right-up' ? 1 : -1;
+      const sidePct = Number(dir > 0 ? (room.leader_right ?? room.leader_left ?? 50) : (room.leader_left ?? 50)) / 10;
       const upPct = (Number(room.leader_up ?? 50) / 10) * (2048 / 1529);
-      const elbow = { x: ax - leftPct, y: ay };
+      const elbow = { x: ax + dir * sidePct, y: ay };
       const end = { x: elbow.x, y: ay - upPct };
-      if (room.callout_x === undefined) cx = Math.max(7.5, end.x - 7.5);
+      if (room.callout_x === undefined) cx = dir > 0 ? Math.min(92.5, end.x + 7.5) : Math.max(7.5, end.x - 7.5);
       if (room.callout_y === undefined) cy = end.y;
-      return { cx, cy, ax, ay, elbow, end, route: 'left-up' };
+      return { cx, cy, ax, ay, elbow, end, route: room.leader_route };
     }
     return { cx, cy, ax, ay };
   }
@@ -146,7 +148,7 @@ class GroundFloorCard extends HTMLElement {
     const leaderPaths = this.config.rooms.map(room => {
       if (!this._hasCallout(room)) return '';
       const g = this._calloutGeometry(room);
-      const d = g.route === 'left-up'
+      const d = g.route
         ? `M ${g.ax * 20.48} ${g.ay * 15.29} H ${g.elbow.x * 20.48} V ${g.end.y * 15.29}`
         : `M ${g.cx * 20.48} ${g.cy * 15.29} L ${g.ax * 20.48} ${g.ay * 15.29}`;
       return `<path class="leader" d="${d}"/><circle class="leader-dot" cx="${g.ax * 20.48}" cy="${g.ay * 15.29}" r="7"/>`;
@@ -155,7 +157,7 @@ class GroundFloorCard extends HTMLElement {
     const callouts = this.config.rooms.map((room, index) => {
       if (!this._hasCallout(room)) return '';
       const { cx, cy } = this._calloutGeometry(room);
-      return `<div class="callout${room.callout_background === false ? ' no-background' : ''}" data-callout="${index}" style="left:${cx}%;top:${cy}%" hidden></div>`;
+      return `<div class="callout${room.callout_background === false ? ' no-background' : ''}${room.leader_route === 'right-up' ? ' left-aligned' : ''}" data-callout="${index}" style="left:${cx}%;top:${cy}%" hidden></div>`;
     }).join('');
     this.shadowRoot.innerHTML = `
       <style>
@@ -179,6 +181,7 @@ class GroundFloorCard extends HTMLElement {
         .callout{position:absolute;z-index:3;transform:translate(-50%,-50%);text-align:center;color:#fff;background:rgba(16,22,26,.62);border:1px solid rgba(255,255,255,.28);border-radius:10px;padding:5px 9px;line-height:1.25;max-width:27%;pointer-events:none;text-shadow:0 1px 3px #000}
         .callout[hidden]{display:none}
         .callout.no-background{background:transparent;border-color:transparent;text-align:right}
+        .callout.left-aligned{text-align:left}
         .callout strong{display:block;font-size:clamp(12px,1.7vw,17px);font-weight:650;white-space:nowrap}
         .callout small{display:block;font-size:clamp(9px,1.15vw,12px);white-space:nowrap}
         .callout .active{color:#ff9e94;font-weight:650}.callout .open{color:#ffb74d;font-weight:650}
