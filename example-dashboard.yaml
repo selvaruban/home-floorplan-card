@@ -11,7 +11,9 @@ rooms:
     width: 30
     height: 80
     light_entity: light.kitchen
-    image_on: /local/kitchen-on.jpg
+    image_on:
+      - /local/kitchen-on.jpg
+      - /local/dining-on.jpg
     temperature_entity: sensor.kitchen_temperature
     humidity_entity: sensor.kitchen_humidity
     motion_entity: binary_sensor.kitchen_motion

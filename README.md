@@ -13,7 +13,7 @@ Copy `home-floorplan-card.js` to `/config/www/home-floorplan-card.js`, then add 
 
 For a HACS install, add `https://github.com/selvaruban/home-floorplan-card` as a Custom repository with category **Dashboard**. Once published, download **Home Floorplan Card** from HACS. For a manual install, copy `home-floorplan-card.js` to `/config/www/` and add `/local/home-floorplan-card.js` as a JavaScript module resource.
 
-Copy the all-off and room-on captures into Home Assistant's `/config/www/` folder with their package filenames: `basealloff.jpg`, `kitchen-on.jpg`, `livingroom-on.jpg`, and `hall-on.jpg`. Kitchen / Dining and Living room / Lounge each share one light control. Utility and WC have no configured lights or separate on-image; set entities only if you want to display sensors there.
+Copy the all-off and room-on captures into Home Assistant's `/config/www/` folder with their package filenames: `basealloff.jpg`, `kitchen-on.jpg`, `dining-on.jpg`, `livingroom-on.jpg`, and `hall-on.jpg`. Kitchen / Dining and Living room / Lounge each share one light control; the Kitchen / Dining light turns on both areas, so its `image_on` lists both `kitchen-on.jpg` and `dining-on.jpg` and the card composites them. Utility and WC have no configured lights or separate on-image; set entities only if you want to display sensors there.
 
 To view the standalone preview from a local checkout, run `python3 -m http.server 8765` from this folder and open `http://localhost:8765/preview.html`. Its demo buttons are local simulations only.
 
@@ -27,7 +27,7 @@ Room positions and sizes (`x`, `y`, `width`, `height`) are percentages of the ca
 ### Room entity fields
 
 - `light_entity`: entity ID of a light domain entity. Tapping the room toggles it. A room can also use `entity` as an alias. A room without a configured, available light is not clickable.
-- `image_on`: URL of a full-plan capture with that room's light on. With multiple linked lights on, the card composites their captures over the all-off base.
+- `image_on`: URL of a full-plan capture with that room's light on, or a list of such URLs — a list is composited over the all-off base when the light is on (the supplied Kitchen / Dining room lists `kitchen-on.jpg` and `dining-on.jpg` because one light covers both areas, and each capture only lights its own area). With multiple linked lights on, the card composites their captures over the all-off base.
 - `temperature_entity` and `humidity_entity`: displayed with Home Assistant's unit of measurement.
 - `motion_entity`: displayed as a motion state badge.
 - `contact_entity`: displayed as a contact/open state badge.

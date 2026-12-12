@@ -12,7 +12,7 @@ class GroundFloorCard extends HTMLElement {
       aspect_ratio: 2048 / 1529,
       show_callouts: true,
       rooms: [
-        { name: 'Kitchen / Dining', x: 8, y: 9, width: 30, height: 80, light_entity: '', image_on: '/local/kitchen-on.jpg', temperature_entity: '', humidity_entity: '', motion_entity: '', contact_entity: '', leader_route: 'left-up', leader_left: 70, leader_up: 130, callout_background: false, callout_align: 'right', callout_x: 9.5, callout_y: 4.6, callout_anchor_x: 26, callout_anchor_y: 20 },
+        { name: 'Kitchen / Dining', x: 8, y: 9, width: 30, height: 80, light_entity: '', image_on: ['/local/kitchen-on.jpg', '/local/dining-on.jpg'], temperature_entity: '', humidity_entity: '', motion_entity: '', contact_entity: '', leader_route: 'left-up', leader_left: 70, leader_up: 130, callout_background: false, callout_align: 'right', callout_x: 9.5, callout_y: 4.6, callout_anchor_x: 26, callout_anchor_y: 20 },
         { name: 'Utility', x: 42, y: 10, width: 15, height: 24.5, light_entity: '', temperature_entity: '', humidity_entity: '', motion_entity: '', contact_entity: '', leader_route: 'right-up', leader_right: 0, leader_up: 92, callout_background: false, callout_align: 'left', callout_x: 55.5, callout_y: 6, callout_anchor_x: 50, callout_anchor_y: 17 },
         { name: 'WC', x: 39, y: 33, width: 9, height: 20, light_entity: '', temperature_entity: '', humidity_entity: '', motion_entity: '', contact_entity: '', show_callout: false, callout_x: 28, callout_y: 38, callout_anchor_x: 44, callout_anchor_y: 41 },
         { name: 'Hall / stairs', x: 41.5, y: 51, width: 15, height: 24.5, light_entity: '', image_on: '/local/hall-on.jpg', temperature_entity: '', humidity_entity: '', motion_entity: '', contact_entity: '', leader_route: 'right-down', leader_right: 0, leader_down: 182, callout_background: false, callout_align: 'left', callout_x: 59.5, callout_y: 93, callout_anchor_x: 50, callout_anchor_y: 70 },
@@ -102,12 +102,16 @@ class GroundFloorCard extends HTMLElement {
     const ex = ax + dx * t0, ey = ay + dy * t0;
     path.setAttribute('d', `M ${ex / mapRect.width * 2048} ${ey / mapRect.height * 1529} L ${g.ax * 20.48} ${g.ay * 15.29}`);
   }
+  _roomImages(room) {
+    if (!room.image_on) return [];
+    return (Array.isArray(room.image_on) ? room.image_on : [room.image_on]).filter(Boolean);
+  }
   _updatePlanImage() {
     const image = this._planImage;
     if (!image) return;
     const activeRooms = this.config.rooms
       .filter(room => room.image_on && (room.light_entity || room.entity) && this._hass?.states?.[room.light_entity || room.entity]?.state === 'on');
-    const active = activeRooms.map(room => room.image_on);
+    const active = activeRooms.flatMap(room => this._roomImages(room));
     const key = active.join('|');
     if (key === this._activePlanKey) return;
     this._activePlanKey = key;
@@ -120,10 +124,14 @@ class GroundFloorCard extends HTMLElement {
     const cacheKey = `${base}|${overlays.join('|')}`;
     if (this._planImages.has(cacheKey)) return this._planImages.get(cacheKey);
     if (typeof document === 'undefined') return overlays[overlays.length - 1];
-    const loaded = await Promise.all([base, ...overlays].map(src => new Promise((resolve, reject) => {
-      const image = new Image(); image.crossOrigin = 'anonymous'; image.onload = () => resolve(image); image.onerror = reject; image.src = src;
+    const loaded = await Promise.all([base, ...overlays].map((src, index) => new Promise((resolve, reject) => {
+      const image = new Image(); image.crossOrigin = 'anonymous'; image.onload = () => resolve(image);
+      // A missing overlay capture (e.g. dining-on.jpg not copied to /config/www/) should
+      // not blank the plan: skip that layer and composite the ones that did load.
+      image.onerror = () => index === 0 ? reject(new Error('base plan image failed to load')) : resolve(null);
+      image.src = src;
     })));
-    const [baseImage, ...onImages] = loaded;
+    const [baseImage, ...onImages] = loaded.filter((img, index) => index === 0 || img);
     const canvas = document.createElement('canvas');
     canvas.width = baseImage.naturalWidth; canvas.height = baseImage.naturalHeight;
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
@@ -224,7 +232,7 @@ class GroundFloorCard extends HTMLElement {
     if (!this.config.rooms.some(room => room.light_entity || room.temperature_entity || room.humidity_entity || room.motion_entity || room.contact_entity)) this.shadowRoot.querySelector('#empty').hidden = false;
   }
   _preloadRoomImages() {
-    for (const src of [this.config.image, ...this.config.rooms.map(room => room.image_on).filter(Boolean)]) {
+    for (const src of [this.config.image, ...this.config.rooms.flatMap(room => this._roomImages(room))]) {
       if (!src || this._preloadedImages?.has(src)) continue;
       this._preloadedImages ||= new Set(); this._preloadedImages.add(src);
       const image = new Image(); image.src = src;
