@@ -21,6 +21,7 @@ rooms:
     leader_up: 130
     callout_background: false
     callout_x: 9.5
+    callout_y: 4.6
     callout_anchor_x: 26
     callout_anchor_y: 20
   - name: Utility

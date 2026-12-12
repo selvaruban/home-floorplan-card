@@ -34,7 +34,7 @@ Room positions and sizes (`x`, `y`, `width`, `height`) are percentages of the ca
 - `show_callout`: set to `false` on a room to hide that room's textbox and leader line (the supplied WC room does this).
 - `callout_x`, `callout_y`: centre of the room's sensor textbox, as percentages of the plan image.
 - `callout_anchor_x`, `callout_anchor_y`: point on the plan where the textbox's leader line ends (shown as a white dot), as percentages. Defaults to the nearest point of the room rectangle, and the textbox defaults to just above the room.
-- `leader_route: left-up` with `leader_left` and `leader_up` (in plan units, 1000 units = image width): the leader line runs from the anchor dot leftwards, turns 90 degrees up, then runs up, and the textbox sits to the left of the top end (unless `callout_x`/`callout_y` are set). The supplied Kitchen / Dining room uses this with 70 units left and 130 units up, and `callout_background: false` so its textbox is right-aligned text with a shadow and no background/border, shifted 20 units left with `callout_x` (set `callout_background: false` on any room for the same style).
+- `leader_route: left-up` with `leader_left` and `leader_up` (in plan units, 1000 units = image width): the leader line runs from the anchor dot leftwards, turns 90 degrees up, then runs up, and the textbox sits to the left of the top end (unless `callout_x`/`callout_y` are set). The supplied Kitchen / Dining room uses this with 70 units left and 130 units up, and `callout_background: false` so its textbox is right-aligned text with a shadow and no background/border, shifted 20 units left and 15 units down with `callout_x`/`callout_y` (set `callout_background: false` on any room for the same style).
 
 ### Sensor callouts (leader lines)
 
