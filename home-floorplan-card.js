@@ -12,7 +12,7 @@ class GroundFloorCard extends HTMLElement {
       aspect_ratio: 2048 / 1529,
       show_callouts: true,
       rooms: [
-        { name: 'Kitchen / Dining', x: 8, y: 9, width: 30, height: 80, light_entity: '', image_on: '/local/kitchen-on.jpg', temperature_entity: '', humidity_entity: '', motion_entity: '', contact_entity: '', leader_route: 'left-up', leader_left: 80, leader_up: 110, callout_background: false, callout_anchor_x: 26, callout_anchor_y: 20 },
+        { name: 'Kitchen / Dining', x: 8, y: 9, width: 30, height: 80, light_entity: '', image_on: '/local/kitchen-on.jpg', temperature_entity: '', humidity_entity: '', motion_entity: '', contact_entity: '', leader_route: 'left-up', leader_left: 70, leader_up: 130, callout_background: false, callout_anchor_x: 26, callout_anchor_y: 20 },
         { name: 'Utility', x: 42, y: 10, width: 15, height: 24.5, light_entity: '', temperature_entity: '', humidity_entity: '', motion_entity: '', contact_entity: '', callout_x: 50, callout_y: 6, callout_anchor_x: 50, callout_anchor_y: 17 },
         { name: 'WC', x: 39, y: 33, width: 9, height: 20, light_entity: '', temperature_entity: '', humidity_entity: '', motion_entity: '', contact_entity: '', show_callout: false, callout_x: 28, callout_y: 38, callout_anchor_x: 44, callout_anchor_y: 41 },
         { name: 'Hall / stairs', x: 41.5, y: 51, width: 15, height: 24.5, light_entity: '', image_on: '/local/hall-on.jpg', temperature_entity: '', humidity_entity: '', motion_entity: '', contact_entity: '', callout_x: 50, callout_y: 93, callout_anchor_x: 50, callout_anchor_y: 70 },
