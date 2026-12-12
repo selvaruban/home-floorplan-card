@@ -31,12 +31,13 @@ Room positions and sizes (`x`, `y`, `width`, `height`) are percentages of the ca
 - `temperature_entity` and `humidity_entity`: displayed with Home Assistant's unit of measurement.
 - `motion_entity`: displayed as a motion state badge.
 - `contact_entity`: displayed as a contact/open state badge.
+- `show_callout`: set to `false` on a room to hide that room's textbox and leader line (the supplied WC room does this).
 - `callout_x`, `callout_y`: centre of the room's sensor textbox, as percentages of the plan image.
 - `callout_anchor_x`, `callout_anchor_y`: point on the plan where the textbox's leader line ends (shown as a white dot), as percentages. Defaults to the nearest point of the room rectangle, and the textbox defaults to just above the room.
 
 ### Sensor callouts (leader lines)
 
-When a room has any of `temperature_entity`, `humidity_entity`, `motion_entity` or `contact_entity`, the card shows a floating textbox for that room connected by a thin white solid leader line — the same style as the Sigenergy app's readings above its solar panels. The textbox shows the temperature/humidity value, the room name, and the motion/contact states (motion `on` is highlighted, contact `open` is highlighted). Set `show_callouts: false` on the card to turn the textboxes and leader lines off and show the sensor values inside the room instead.
+When a room has any of `temperature_entity`, `humidity_entity`, `motion_entity` or `contact_entity`, the card shows a floating textbox for that room connected by a thin white solid leader line — the same style as the Sigenergy app's readings above its solar panels. The textbox shows the temperature/humidity value and the motion/contact states (motion `on` is highlighted, contact `open` is highlighted). Set `show_callouts: false` on the card to turn the textboxes and leader lines off and show the sensor values inside the room instead, or `show_callout: false` on an individual room to hide just that room's textbox and leader line. Room outlines and room name labels are not drawn, so the plan image stays clean; room names are still used as button labels for accessibility.
 
 The supplied defaults place the Kitchen / Dining, Utility and Living room / Lounge textboxes in the dark margin at the top of the plan, WC over the empty kitchen floor, and Hall / stairs in the bottom margin; move `callout_x`/`callout_y` (and the anchor) in YAML to suit your own image. See [`example-dashboard.yaml`](example-dashboard.yaml).
 

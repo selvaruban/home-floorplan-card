@@ -40,6 +40,7 @@ rooms:
     light_entity: ''
     temperature_entity: sensor.wc_temperature
     contact_entity: binary_sensor.wc_door
+    show_callout: false
     callout_x: 28
     callout_y: 38
     callout_anchor_x: 44

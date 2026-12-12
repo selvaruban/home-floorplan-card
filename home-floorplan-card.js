@@ -14,7 +14,7 @@ class GroundFloorCard extends HTMLElement {
       rooms: [
         { name: 'Kitchen / Dining', x: 8, y: 9, width: 30, height: 80, light_entity: '', image_on: '/local/kitchen-on.jpg', temperature_entity: '', humidity_entity: '', motion_entity: '', contact_entity: '', callout_x: 20, callout_y: 6, callout_anchor_x: 26, callout_anchor_y: 20 },
         { name: 'Utility', x: 42, y: 10, width: 15, height: 24.5, light_entity: '', temperature_entity: '', humidity_entity: '', motion_entity: '', contact_entity: '', callout_x: 50, callout_y: 6, callout_anchor_x: 50, callout_anchor_y: 17 },
-        { name: 'WC', x: 39, y: 33, width: 9, height: 20, light_entity: '', temperature_entity: '', humidity_entity: '', motion_entity: '', contact_entity: '', callout_x: 28, callout_y: 38, callout_anchor_x: 44, callout_anchor_y: 41 },
+        { name: 'WC', x: 39, y: 33, width: 9, height: 20, light_entity: '', temperature_entity: '', humidity_entity: '', motion_entity: '', contact_entity: '', show_callout: false, callout_x: 28, callout_y: 38, callout_anchor_x: 44, callout_anchor_y: 41 },
         { name: 'Hall / stairs', x: 41.5, y: 51, width: 15, height: 24.5, light_entity: '', image_on: '/local/hall-on.jpg', temperature_entity: '', humidity_entity: '', motion_entity: '', contact_entity: '', callout_x: 50, callout_y: 93, callout_anchor_x: 50, callout_anchor_y: 70 },
         { name: 'Living room / Lounge', x: 57, y: 8, width: 33, height: 78, light_entity: '', image_on: '/local/livingroom-on.jpg', temperature_entity: '', humidity_entity: '', motion_entity: '', contact_entity: '', callout_x: 73, callout_y: 6, callout_anchor_x: 73, callout_anchor_y: 25 },
       ],
@@ -43,7 +43,7 @@ class GroundFloorCard extends HTMLElement {
   getCardSize() { return 5; }
   get _planImage() { return this.shadowRoot?.querySelector('.plan'); }
   _hasCallout(room) {
-    return this.config.show_callouts !== false && Boolean(room.temperature_entity || room.humidity_entity || room.motion_entity || room.contact_entity);
+    return this.config.show_callouts !== false && room.show_callout !== false && Boolean(room.temperature_entity || room.humidity_entity || room.motion_entity || room.contact_entity);
   }
   _calloutGeometry(room) {
     const x = Number(room.x), y = Number(room.y), width = Number(room.width), height = Number(room.height);
@@ -115,7 +115,6 @@ class GroundFloorCard extends HTMLElement {
       const light = room.light_entity || room.entity || '';
       return `
       <button type="button" class="room" data-room="${index}" style="left:${Number(room.x)}%;top:${Number(room.y)}%;width:${Number(room.width)}%;height:${Number(room.height)}%" aria-label="${esc(room.name)}" title="${esc(room.name)}"${light ? ` data-light="${esc(light)}"` : ''}>
-        <span class="room-label">${esc(room.name)}</span>
         <span class="room-data" data-role="data"></span>
         <span class="room-sensors" data-role="sensors"></span>
       </button>`;
@@ -146,11 +145,10 @@ class GroundFloorCard extends HTMLElement {
         .wire{fill:none;stroke:var(--primary-color,#03a9f4);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;opacity:.45;vector-effect:non-scaling-stroke}
         .pulse{fill:none;stroke:var(--accent-color,#80deea);stroke-width:3;stroke-linecap:round;stroke-dasharray:1 30;stroke-dashoffset:0;animation:flow 2s linear infinite;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 5px var(--accent-color,#80deea))}
         @keyframes flow{to{stroke-dashoffset:-31}}
-        .room{position:absolute;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px;box-sizing:border-box;color:var(--primary-text-color);background:color-mix(in srgb,var(--primary-color,#03a9f4) 7%,transparent);border:2px solid color-mix(in srgb,var(--primary-color,#03a9f4) 58%,transparent);border-radius:10px;text-shadow:0 1px 4px #000,0 0 3px #000;cursor:pointer;font:inherit;transition:background .2s,border-color .2s;pointer-events:auto}
+        .room{position:absolute;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px;box-sizing:border-box;color:var(--primary-text-color);background:transparent;border:2px solid transparent;text-shadow:0 1px 4px #000,0 0 3px #000;cursor:pointer;font:inherit;pointer-events:auto}
         .room:disabled{opacity:1;cursor:default}
-        .room:hover,.room:focus-visible{background:color-mix(in srgb,var(--primary-color,#03a9f4) 24%,transparent);border-color:var(--primary-color,#03a9f4);outline:none}
-        .room.lit{background:color-mix(in srgb,#ffc107 13%,transparent);border-color:#ffc107}
-        .room-label{font-weight:650;font-size:clamp(11px,2vw,17px)}.room-data,.room-sensors{font-size:clamp(10px,1.5vw,13px);line-height:1.25}.room-sensors{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+        .room:hover,.room:focus-visible,.room.lit{background:transparent;border-color:transparent;outline:none}
+        .room-data,.room-sensors{font-size:clamp(10px,1.5vw,13px);line-height:1.25}.room-sensors{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
         .badge{padding:1px 5px;border-radius:99px;background:#263238c9;color:#fff;white-space:nowrap}.badge.active{background:#b3261e}.badge.open{background:#d98a00}
         .leaders{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:1}
         .leader{fill:none;stroke:rgba(255,255,255,.9);stroke-width:2;vector-effect:non-scaling-stroke;stroke-linecap:round;filter:drop-shadow(0 1px 1px rgba(0,0,0,.65))}
@@ -201,7 +199,8 @@ class GroundFloorCard extends HTMLElement {
       if (room.temperature_entity) bits.push(temp && !['unknown','unavailable'].includes(temp.state) ? `${temp.state} ${temp.attributes?.unit_of_measurement || '°'}` : '— °');
       if (room.humidity_entity) bits.push(humid && !['unknown','unavailable'].includes(humid.state) ? `${humid.state}${humid.attributes?.unit_of_measurement || '%'}` : '—%');
       const hasCallout = this._hasCallout(room);
-      button.querySelector('[data-role="data"]').textContent = hasCallout ? '' : bits.join(' · ');
+      const hideRoomSensors = hasCallout || room.show_callout === false;
+      button.querySelector('[data-role="data"]').textContent = hideRoomSensors ? '' : bits.join(' · ');
       const sensors = [];
       const sensorParts = [];
       for (const [key, label, kind] of [['motion_entity','Motion','motion'],['contact_entity','Contact','contact']]) {
@@ -213,11 +212,11 @@ class GroundFloorCard extends HTMLElement {
         const display = !known ? '—' : kind === 'contact' ? (state === 'on' || state === 'open' ? 'open' : 'closed') : state;
         sensorParts.push(`${label}: <span class="${known && active ? (kind === 'contact' ? 'open' : 'active') : ''}">${esc(display)}</span>`);
       }
-      button.querySelector('[data-role="sensors"]').innerHTML = hasCallout ? '' : sensors.join('');
+      button.querySelector('[data-role="sensors"]').innerHTML = hideRoomSensors ? '' : sensors.join('');
       const callout = this.shadowRoot.querySelector(`[data-callout="${index}"]`);
       if (callout) {
         callout.hidden = !hasCallout;
-        if (hasCallout) callout.innerHTML = `${bits.length ? `<strong>${esc(bits.join(' · '))}</strong>` : ''}<small>${esc(room.name)}</small>${sensorParts.length ? `<small>${sensorParts.join(' · ')}</small>` : ''}`;
+        if (hasCallout) callout.innerHTML = `${bits.length ? `<strong>${esc(bits.join(' · '))}</strong>` : ''}${sensorParts.length ? `<small>${sensorParts.join(' · ')}</small>` : ''}`;
       }
       button.title = [room.name, light ? `Light ${this._hass?.states?.[light]?.state || 'unknown'}` : 'No light entity linked', ...bits].filter(Boolean).join(' · ');
     });
