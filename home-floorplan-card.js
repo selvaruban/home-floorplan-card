@@ -160,18 +160,27 @@ class GroundFloorCard extends HTMLElement {
     const base = this.config.image;
     if (!active.length) { image.src = base; return; }
     if (active.length === 1) { image.src = active[0]; return; }
-    this._compositePlan(active, base).then(src => { if (this._activePlanKey === key) image.src = src; }).catch(() => { image.src = active[active.length - 1]; });
+    this._compositePlan(active, base).then(src => { if (this._activePlanKey === key) image.src = src; }).catch(() => { image.src = active[0]; });
   }
   async _compositePlan(overlays, base) {
     const cacheKey = `${base}|${overlays.join('|')}`;
     if (this._planImages.has(cacheKey)) return this._planImages.get(cacheKey);
     if (typeof document === 'undefined') return overlays[overlays.length - 1];
     const loaded = await Promise.all([base, ...overlays].map((src, index) => new Promise((resolve, reject) => {
-      const image = new Image(); image.crossOrigin = 'anonymous'; image.onload = () => resolve(image);
-      // A missing overlay capture (e.g. dining-on.jpg not copied to /config/www/) should
-      // not blank the plan: skip that layer and composite the ones that did load.
-      image.onerror = () => index === 0 ? reject(new Error('base plan image failed to load')) : resolve(null);
-      image.src = src;
+      const attempt = useCors => {
+        const image = new Image();
+        if (useCors) image.crossOrigin = 'anonymous';
+        image.onload = () => resolve(image);
+        image.onerror = () => {
+          if (useCors) { attempt(false); return; }
+          // A missing overlay capture (e.g. dining-on.jpg not copied to /config/www/) should
+          // not blank the plan: skip that layer, composite the ones that did load, and say so.
+          if (index > 0) console.warn(`Home Floorplan Card: could not load room image "${src}" — check the file exists in /config/www/.`);
+          if (index === 0) reject(new Error('base plan image failed to load')); else resolve(null);
+        };
+        image.src = src;
+      };
+      attempt(true);
     })));
     const [baseImage, ...onImages] = loaded.filter((img, index) => index === 0 || img);
     const canvas = document.createElement('canvas');
