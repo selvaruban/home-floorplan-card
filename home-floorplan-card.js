@@ -1,7 +1,17 @@
 /*
  * Home Floorplan Card for Home Assistant.
  * Copyright 2026. Apache-2.0 License; inspired by Sigenergy Flow Card by Jean-Yves Avenard.
+ * Icons: Material Design Icons (CC BY 4.0) — thermometer, water-percent,
+ * motion-sensor, door-closed, door-open.
  */
+const mdiIcon = path => `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${path}"/></svg>`;
+const ICONS = {
+  thermometer: mdiIcon('M15 13V5A3 3 0 0 0 9 5V13A5 5 0 1 0 15 13M12 4A1 1 0 0 1 13 5V8H11V5A1 1 0 0 1 12 4Z'),
+  humidity: mdiIcon('M12,3.25C12,3.25 6,10 6,14C6,17.32 8.69,20 12,20A6,6 0 0,0 18,14C18,10 12,3.25 12,3.25M14.47,9.97L15.53,11.03L9.53,17.03L8.47,15.97M9.75,10A1.25,1.25 0 0,1 11,11.25A1.25,1.25 0 0,1 9.75,12.5A1.25,1.25 0 0,1 8.5,11.25A1.25,1.25 0 0,1 9.75,10M14.25,14.5A1.25,1.25 0 0,1 15.5,15.75A1.25,1.25 0 0,1 14.25,17A1.25,1.25 0 0,1 13,15.75A1.25,1.25 0 0,1 14.25,14.5Z'),
+  motion: mdiIcon('M10,0.2C9,0.2 8.2,1 8.2,2C8.2,3 9,3.8 10,3.8C11,3.8 11.8,3 11.8,2C11.8,1 11,0.2 10,0.2M15.67,1A7.33,7.33 0 0,0 23,8.33V7A6,6 0 0,1 17,1H15.67M18.33,1C18.33,3.58 20.42,5.67 23,5.67V4.33C21.16,4.33 19.67,2.84 19.67,1H18.33M21,1A2,2 0 0,0 23,3V1H21M7.92,4.03C7.75,4.03 7.58,4.06 7.42,4.11L2,5.8V11H3.8V7.33L5.91,6.67L2,22H3.8L6.67,13.89L9,17V22H10.8V15.59L8.31,11.05L9.04,8.18L10.12,10H15V8.2H11.38L9.38,4.87C9.08,4.37 8.54,4.03 7.92,4.03Z'),
+  doorClosed: mdiIcon('M16,11H18V13H16V11M12,3H19C20.11,3 21,3.89 21,5V19H22V21H2V19H10V5C10,3.89 10.89,3 12,3M12,5V19H19V5H12Z'),
+  doorOpen: mdiIcon('M12,3C10.89,3 10,3.89 10,5H3V19H2V21H22V19H21V5C21,3.89 20.11,3 19,3H12M12,5H19V19H12V5M5,11H7V13H5V11Z'),
+};
 class GroundFloorCard extends HTMLElement {
   setConfig(config) {
     if (config.rooms !== undefined && !Array.isArray(config.rooms)) throw new Error('Home Floorplan Card: rooms must be a list.');
@@ -12,11 +22,11 @@ class GroundFloorCard extends HTMLElement {
       aspect_ratio: 2048 / 1529,
       show_callouts: true,
       rooms: [
-        { name: 'Kitchen / Dining', x: 8, y: 9, width: 30, height: 80, light_entity: '', image_on: ['/local/kitchen-on.jpg', '/local/dining-on.jpg'], temperature_entity: '', humidity_entity: '', motion_entity: '', contact_entity: '', leader_route: 'left-up', leader_left: 70, leader_up: 130, callout_background: false, callout_align: 'right', callout_x: 9.5, callout_y: 4.6, callout_anchor_x: 26, callout_anchor_y: 20 },
-        { name: 'Utility', x: 42, y: 10, width: 15, height: 24.5, light_entity: '', temperature_entity: '', humidity_entity: '', motion_entity: '', contact_entity: '', leader_route: 'right-up', leader_right: 0, leader_up: 92, callout_background: false, callout_align: 'left', callout_x: 55.5, callout_y: 6, callout_anchor_x: 50, callout_anchor_y: 17 },
-        { name: 'WC', x: 39, y: 33, width: 9, height: 20, light_entity: '', temperature_entity: '', humidity_entity: '', motion_entity: '', contact_entity: '', show_callout: false, callout_x: 28, callout_y: 38, callout_anchor_x: 44, callout_anchor_y: 41 },
-        { name: 'Hall / stairs', x: 41.5, y: 51, width: 15, height: 24.5, light_entity: '', image_on: '/local/hall-on.jpg', temperature_entity: '', humidity_entity: '', motion_entity: '', contact_entity: '', leader_route: 'right-down', leader_right: 0, leader_down: 182, callout_background: false, callout_align: 'left', callout_x: 59.5, callout_y: 93, callout_anchor_x: 50, callout_anchor_y: 70 },
-        { name: 'Living room / Lounge', x: 57, y: 8, width: 33, height: 78, light_entity: '', image_on: '/local/livingroom-on.jpg', temperature_entity: '', humidity_entity: '', motion_entity: '', contact_entity: '', leader_route: 'right-up', leader_right: 70, leader_up: 130, callout_background: false, callout_align: 'left', callout_x: 89.5, callout_y: 9.6, callout_anchor_x: 73, callout_anchor_y: 25 },
+        { name: 'Kitchen / Dining', x: 8, y: 9, width: 30, height: 80, light_entity: '', image_on: ['/local/kitchen-on.jpg', '/local/dining-on.jpg'], temperature_entity: '', humidity_entity: '', motion_entity: '', contact_entity: '', callout_x: 33, callout_y: 41 },
+        { name: 'Utility', x: 42, y: 10, width: 15, height: 24.5, light_entity: '', temperature_entity: '', humidity_entity: '', motion_entity: '', contact_entity: '', callout_x: 49, callout_y: 28 },
+        { name: 'WC', x: 39, y: 33, width: 9, height: 20, light_entity: '', temperature_entity: '', humidity_entity: '', motion_entity: '', contact_entity: '', show_callout: false },
+        { name: 'Hall / stairs', x: 41.5, y: 51, width: 15, height: 24.5, light_entity: '', image_on: '/local/hall-on.jpg', temperature_entity: '', humidity_entity: '', motion_entity: '', contact_entity: '', callout_x: 50, callout_y: 70 },
+        { name: 'Living room / Lounge', x: 57, y: 8, width: 33, height: 78, light_entity: '', image_on: '/local/livingroom-on.jpg', temperature_entity: '', humidity_entity: '', motion_entity: '', contact_entity: '', callout_x: 72, callout_y: 48 },
       ],
       lines: [],
       ...config,
@@ -56,29 +66,12 @@ class GroundFloorCard extends HTMLElement {
     return this.config.show_callouts !== false && room.show_callout !== false && Boolean(room.temperature_entity || room.humidity_entity || room.motion_entity || room.contact_entity);
   }
   _calloutGeometry(room) {
+    // Pill centre inside the room; defaults to the room centre. Legacy
+    // leader_route / callout_anchor_* fields are accepted but no longer used.
     const x = Number(room.x), y = Number(room.y), width = Number(room.width), height = Number(room.height);
-    let cx = room.callout_x !== undefined ? Number(room.callout_x) : Math.min(90, Math.max(10, x + width / 2));
-    let cy = room.callout_y !== undefined ? Number(room.callout_y) : Math.min(94, Math.max(6, y - 6));
-    let ax = room.callout_anchor_x !== undefined ? Number(room.callout_anchor_x) : Math.min(x + width, Math.max(x, cx));
-    let ay = room.callout_anchor_y !== undefined ? Number(room.callout_anchor_y) : Math.min(y + height, Math.max(y, cy));
-    if (Math.hypot(cx - ax, cy - ay) < 2) { ax = x + width / 2; ay = y + height / 2; }
-    if (['left-up', 'right-up', 'right-down'].includes(room.leader_route)) {
-      // Orthogonal route in plan units (1000 units = image width): from the anchor dot
-      // go sideways (leader_left/leader_right units), turn 90 degrees, then go up
-      // (leader_up) or down (leader_down, right-down only). A sideways length of 0
-      // gives a purely vertical line. Unless callout_x/callout_y are set, the textbox
-      // sits on the same side of the end as the sideways leg.
-      const dir = room.leader_route.startsWith('right') ? 1 : -1;
-      const vDir = room.leader_route === 'right-down' ? 1 : -1;
-      const sidePct = Number(dir > 0 ? (room.leader_right ?? room.leader_left ?? 50) : (room.leader_left ?? 50)) / 10;
-      const vertPct = (Number(room.leader_route === 'right-down' ? (room.leader_down ?? 50) : (room.leader_up ?? 50)) / 10) * (2048 / 1529);
-      const elbow = { x: ax + dir * sidePct, y: ay };
-      const end = { x: elbow.x, y: ay + vDir * vertPct };
-      if (room.callout_x === undefined) cx = dir > 0 ? Math.min(92.5, end.x + 7.5) : Math.max(7.5, end.x - 7.5);
-      if (room.callout_y === undefined) cy = end.y;
-      return { cx, cy, ax, ay, elbow, end, route: room.leader_route };
-    }
-    return { cx, cy, ax, ay };
+    const cx = room.callout_x !== undefined ? Number(room.callout_x) : Math.min(92, Math.max(8, x + width / 2));
+    const cy = room.callout_y !== undefined ? Number(room.callout_y) : Math.min(94, Math.max(6, y + height / 2));
+    return { cx, cy };
   }
   connectedCallback() {
     this._resizeObserver ||= new ResizeObserver(() => this._fitCallouts());
@@ -121,28 +114,6 @@ class GroundFloorCard extends HTMLElement {
       }
       placed.push(rect);
     }
-  }
-  _trimLeaderToCallout(room, index) {
-    // Straight leaders are drawn to the textbox centre; with no background that line
-    // would cross the text. Shorten it to where it first meets the rendered textbox.
-    if (room.leader_route) return;
-    const path = this.shadowRoot?.querySelector(`[data-leader="${index}"]`);
-    const box = this.shadowRoot?.querySelector(`[data-callout="${index}"]`);
-    const map = this.shadowRoot?.querySelector('.map');
-    if (!path || !box || !map || box.hidden) return;
-    const mapRect = map.getBoundingClientRect(), boxRect = box.getBoundingClientRect();
-    if (!mapRect.width || !boxRect.width) return;
-    const g = this._calloutGeometry(room);
-    const ax = g.ax / 100 * mapRect.width, ay = g.ay / 100 * mapRect.height;
-    const cx = g.cx / 100 * mapRect.width, cy = g.cy / 100 * mapRect.height;
-    const rect = { l: boxRect.left - mapRect.left, t: boxRect.top - mapRect.top, r: boxRect.right - mapRect.left, b: boxRect.bottom - mapRect.top };
-    const dx = cx - ax, dy = cy - ay;
-    let t0 = 0, t1 = 1;
-    if (Math.abs(dx) > 1e-9) { let a = (rect.l - ax) / dx, b = (rect.r - ax) / dx; if (a > b) [a, b] = [b, a]; t0 = Math.max(t0, a); t1 = Math.min(t1, b); }
-    if (Math.abs(dy) > 1e-9) { let a = (rect.t - ay) / dy, b = (rect.b - ay) / dy; if (a > b) [a, b] = [b, a]; t0 = Math.max(t0, a); t1 = Math.min(t1, b); }
-    if (t1 < t0) return;
-    const ex = ax + dx * t0, ey = ay + dy * t0;
-    path.setAttribute('d', `M ${ex / mapRect.width * 2048} ${ey / mapRect.height * 1529} L ${g.ax * 20.48} ${g.ay * 15.29}`);
   }
   _roomImages(room) {
     if (!room.image_on) return [];
@@ -230,20 +201,10 @@ class GroundFloorCard extends HTMLElement {
        <path class="wire" d="${esc(line.path || 'M 0 0 L 1000 700')}" />
        <path class="pulse" d="${esc(line.path || 'M 0 0 L 1000 700')}" />`).join('')}
       </svg>` : '';
-    const leaderPaths = this.config.rooms.map((room, index) => {
-      if (!this._hasCallout(room)) return '';
-      const g = this._calloutGeometry(room);
-      const d = g.route
-        ? `M ${g.ax * 20.48} ${g.ay * 15.29} H ${g.elbow.x * 20.48} V ${g.end.y * 15.29}`
-        : `M ${g.cx * 20.48} ${g.cy * 15.29} L ${g.ax * 20.48} ${g.ay * 15.29}`;
-      return `<path class="leader" data-leader="${index}" d="${d}"/><circle class="leader-dot" cx="${g.ax * 20.48}" cy="${g.ay * 15.29}" r="7"/>`;
-    }).join('');
-    const leaders = leaderPaths ? `<svg class="leaders" viewBox="0 0 2048 1529" preserveAspectRatio="none" aria-hidden="true">${leaderPaths}</svg>` : '';
     const callouts = this.config.rooms.map((room, index) => {
       if (!this._hasCallout(room)) return '';
       const { cx, cy } = this._calloutGeometry(room);
-      const align = room.callout_align || (room.leader_route?.startsWith('right') ? 'left' : room.callout_background === false ? 'right' : '');
-      return `<div class="callout${room.callout_background === false ? ' no-background' : ''}${align ? ` align-${align}` : ''}" data-callout="${index}" style="left:${cx}%;top:${cy}%" hidden></div>`;
+      return `<div class="callout" data-callout="${index}" style="left:${cx}%;top:${cy}%" hidden></div>`;
     }).join('');
     this.shadowRoot.innerHTML = `
       <style>
@@ -261,25 +222,21 @@ class GroundFloorCard extends HTMLElement {
         .room:hover,.room:focus-visible,.room.lit{background:transparent;border-color:transparent;outline:none}
         .room-data,.room-sensors{font-size:clamp(10px,1.5vw,13px);line-height:1.25}.room-sensors{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
         .badge{padding:1px 5px;border-radius:99px;background:#263238c9;color:#fff;white-space:nowrap}.badge.active{background:#b3261e}.badge.open{background:#d98a00}
-        .leaders{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:1}
-        .leader{fill:none;stroke:rgba(255,255,255,.9);stroke-width:2;vector-effect:non-scaling-stroke;stroke-linecap:round;filter:drop-shadow(0 1px 1px rgba(0,0,0,.65))}
-        .leader-dot{fill:#fff;stroke:rgba(0,0,0,.45);stroke-width:1.5}
-        .callout{position:absolute;z-index:3;transform:translate(-50%,-50%);text-align:center;color:#fff;background:rgba(16,22,26,.62);border:1px solid rgba(255,255,255,.28);border-radius:10px;padding:5px 9px;line-height:1.25;max-width:27%;pointer-events:none;text-shadow:0 1px 3px #000}
+        .callout{position:absolute;z-index:3;transform:translate(-50%,-50%);display:flex;align-items:center;gap:8px;color:#f2f6f8;background:rgba(20,25,30,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:5px 11px;line-height:1;pointer-events:none;box-shadow:0 2px 10px rgba(0,0,0,.35)}
         .callout[hidden]{display:none}
-        .callout.no-background{background:transparent;border-color:transparent}
-        .callout.align-right{text-align:right}
-        .callout.align-left{text-align:left}
-        ha-card.compact .leaders{display:none}
-        ha-card.compact .callout{width:28%;max-width:28%;padding:4px 6px}
-        ha-card.compact .callout strong{white-space:normal;font-size:10px}
-        ha-card.compact .callout small{white-space:normal;font-size:9px}
-        .callout strong{display:block;font-size:clamp(12px,1.7vw,17px);font-weight:650;white-space:nowrap}
-        .callout small{display:block;font-size:clamp(9px,1.15vw,12px);white-space:nowrap}
-        .callout .active{color:#ff9e94;font-weight:650}.callout .open{color:#ffb74d;font-weight:650}
+        .callout svg{width:16px;height:16px;flex:none}
+        .pill-value{display:inline-flex;align-items:center;gap:3px;font-size:13px;font-weight:600;white-space:nowrap}
+        .pill-value svg{color:#a9d3e0}
+        .pill-icon{display:inline-flex;color:#8b98a0}
+        .pill-icon.active{color:#ff9e94}
+        .pill-icon.open{color:#ffb74d}
+        ha-card.compact .callout{gap:6px;padding:4px 8px}
+        ha-card.compact .pill-value{font-size:11px}
+        ha-card.compact .callout svg{width:13px;height:13px}
         .empty{padding:12px 16px;color:var(--secondary-text-color);font-size:12px}
         @media(prefers-reduced-motion:reduce){.pulse{animation:none;stroke-dasharray:none;opacity:.6}}
       </style>
-      <ha-card><div class="heading">${esc(this.config.title)}</div><div class="map"><img class="plan" src="${esc(this.config.image)}" alt="Ground floor plan">${lines}${leaders}${rooms}${callouts}</div><div class="empty" id="empty" hidden>Tap a room to control its light. Add your Home Assistant entity IDs in each room's YAML.</div></ha-card>`;
+      <ha-card><div class="heading">${esc(this.config.title)}</div><div class="map"><img class="plan" src="${esc(this.config.image)}" alt="Ground floor plan">${lines}${rooms}${callouts}</div><div class="empty" id="empty" hidden>Tap a room to control its light. Add your Home Assistant entity IDs in each room's YAML.</div></ha-card>`;
     this.shadowRoot.querySelectorAll('.room').forEach(button => button.addEventListener('click', () => this.roomTap(Number(button.dataset.room))));
     this._planImages ||= new Map();
     this._preloadRoomImages();
@@ -314,30 +271,43 @@ class GroundFloorCard extends HTMLElement {
       button.classList.toggle('lit', this._hass?.states?.[light]?.state === 'on');
       const temp = this._hass?.states?.[room.temperature_entity];
       const humid = this._hass?.states?.[room.humidity_entity];
-      const bits = [];
-      if (room.temperature_entity) bits.push(temp && !['unknown','unavailable'].includes(temp.state) ? `${temp.state} ${temp.attributes?.unit_of_measurement || '°'}` : '— °');
-      if (room.humidity_entity) bits.push(humid && !['unknown','unavailable'].includes(humid.state) ? `${humid.state}${humid.attributes?.unit_of_measurement || '%'}` : '—%');
+      const tempNum = parseFloat(temp?.state), humidNum = parseFloat(humid?.state);
+      const tempText = room.temperature_entity
+        ? (temp && !['unknown','unavailable'].includes(temp.state) && Number.isFinite(tempNum) ? `${tempNum.toFixed(1)} ${temp.attributes?.unit_of_measurement || '°'}` : '— °')
+        : '';
+      const humText = room.humidity_entity
+        ? (humid && !['unknown','unavailable'].includes(humid.state) && Number.isFinite(humidNum) ? `${Math.round(humidNum)}${humid.attributes?.unit_of_measurement || '%'}` : '—%')
+        : '';
+      const bits = [tempText, humText].filter(Boolean);
       const hasCallout = this._hasCallout(room);
       const hideRoomSensors = hasCallout || room.show_callout === false;
       button.querySelector('[data-role="data"]').textContent = hideRoomSensors ? '' : bits.join(' · ');
       const sensors = [];
-      const sensorParts = [];
+      const pillParts = [];
       for (const [key, label, kind] of [['motion_entity','Motion','motion'],['contact_entity','Contact','contact']]) {
         const id = room[key]; if (!id) continue;
         const state = this._hass?.states?.[id]?.state;
         const active = state === 'on' || state === 'open';
         sensors.push(`<span class="badge ${active ? kind === 'contact' ? 'open' : 'active' : ''}">${label}: ${state && !['unknown','unavailable'].includes(state) ? esc(state) : '—'}</span>`);
         const known = state && !['unknown','unavailable'].includes(state);
-        const display = !known ? '—' : kind === 'contact' ? (state === 'on' || state === 'open' ? 'open' : 'closed') : state;
-        sensorParts.push(`${label}: <span class="${known && active ? (kind === 'contact' ? 'open' : 'active') : ''}">${esc(display)}</span>`);
+        if (kind === 'motion') {
+          pillParts.push(`<span class="pill-icon${known && active ? ' active' : ''}" title="Motion: ${known ? esc(state) : 'unknown'}">${ICONS.motion}</span>`);
+        } else {
+          const isOpen = known && active;
+          pillParts.push(`<span class="pill-icon${isOpen ? ' open' : ''}" title="Contact: ${!known ? 'unknown' : isOpen ? 'open' : 'closed'}">${isOpen ? ICONS.doorOpen : ICONS.doorClosed}</span>`);
+        }
       }
       button.querySelector('[data-role="sensors"]').innerHTML = hideRoomSensors ? '' : sensors.join('');
       const callout = this.shadowRoot.querySelector(`[data-callout="${index}"]`);
       if (callout) {
         callout.hidden = !hasCallout;
-        if (hasCallout) callout.innerHTML = `${bits.length ? `<strong>${esc(bits.join(' · '))}</strong>` : ''}${sensorParts.length ? `<small>${sensorParts.join(' · ')}</small>` : ''}`;
+        if (hasCallout) {
+          const valueParts = [];
+          if (tempText) valueParts.push(`<span class="pill-value" title="Temperature">${ICONS.thermometer}${esc(tempText)}</span>`);
+          if (humText) valueParts.push(`<span class="pill-value" title="Humidity">${ICONS.humidity}${esc(humText)}</span>`);
+          callout.innerHTML = valueParts.concat(pillParts).join('');
+        }
       }
-      if (hasCallout) this._trimLeaderToCallout(room, index);
       button.title = [room.name, light ? `Light ${this._hass?.states?.[light]?.state || 'unknown'}` : 'No light entity linked', ...bits].filter(Boolean).join(' · ');
     });
     if (this._compact) this._fitCallouts();
@@ -349,7 +319,7 @@ class GroundFloorCardEditor extends HTMLElement {
   setConfig(config) {
     this.config = config;
     if (!this.shadowRoot) this.attachShadow({ mode: 'open' });
-    this.shadowRoot.innerHTML = `<style>:host{display:block;padding:12px}label{display:block;font-weight:600;margin:8px 0 4px}input{box-sizing:border-box;width:100%;padding:8px;border:1px solid var(--divider-color);border-radius:6px;background:var(--card-background-color);color:var(--primary-text-color)}p{font-size:12px;color:var(--secondary-text-color)}</style><label>Floor-plan image URL</label><input id="image" value="${String(config.image||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;')}"><p>For an image uploaded to Home Assistant, use a path such as /local/ground-floor.png. Configure individual room sensors and callout positions in YAML.</p>`;
+    this.shadowRoot.innerHTML = `<style>:host{display:block;padding:12px}label{display:block;font-weight:600;margin:8px 0 4px}input{box-sizing:border-box;width:100%;padding:8px;border:1px solid var(--divider-color);border-radius:6px;background:var(--card-background-color);color:var(--primary-text-color)}p{font-size:12px;color:var(--secondary-text-color)}</style><label>Floor-plan image URL</label><input id="image" value="${String(config.image||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;')}"><p>For an image uploaded to Home Assistant, use a path such as /local/ground-floor.png. Configure individual room sensors and pill positions in YAML.</p>`;
     this.shadowRoot.querySelector('#image').addEventListener('change', e => this.dispatchEvent(new CustomEvent('config-changed',{bubbles:true,composed:true,detail:{config:{...this.config,image:e.target.value}}})));
   }
 }
